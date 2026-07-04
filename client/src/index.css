@@ -1,0 +1,341 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   ENTERPRISE LIGHT THEME
+   Clean · minimal · spacious — Google / Stripe / Linear inspired
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --bg-app:      #F8FAFC;   /* page background */
+  --bg-card:     #FFFFFF;   /* surfaces */
+  --success:     #16A34A;
+  --warning:     #F59E0B;
+  --error:       #DC2626;
+  --text-900:    #111827;
+  --text-700:    #374151;
+  --text-600:    #4B5563;
+  --text-400:    #9CA3AF;
+  --border:      #E5E7EB;   /* gray-200 */
+  --border-soft: #F1F5F9;   /* slate-100 */
+
+  /* ── Accent (brand) palette — defaults to Indigo; switched via [data-accent] ── */
+  --accent-50:  #EEF2FF;
+  --accent-100: #E0E7FF;
+  --accent-200: #C7D2FE;
+  --accent-400: #818CF8;
+  --accent-500: #6366F1;
+  --accent-600: #4F46E5;
+  --accent-700: #4338CA;
+  --primary:    var(--accent-600);   /* kept for existing consumers (.btn-primary, focus rings, etc.) */
+  --secondary:  var(--accent-500);
+}
+
+/* ── Accent presets — Settings → Appearance → Accent color ─────────
+   Only the base 500/600/700 need real per-accent hex; 50/100/200/400 use
+   the true Tailwind palette values for that family so light-mode tints stay
+   pixel-accurate (not a color-mix() approximation). */
+[data-accent='blue'] {
+  --accent-50: #EFF6FF; --accent-100: #DBEAFE; --accent-200: #BFDBFE; --accent-400: #60A5FA;
+  --accent-500: #3B82F6; --accent-600: #2563EB; --accent-700: #1D4ED8;
+}
+[data-accent='violet'] {
+  --accent-50: #F5F3FF; --accent-100: #EDE9FE; --accent-200: #DDD6FE; --accent-400: #A78BFA;
+  --accent-500: #8B5CF6; --accent-600: #7C3AED; --accent-700: #6D28D9;
+}
+[data-accent='emerald'] {
+  --accent-50: #ECFDF5; --accent-100: #D1FAE5; --accent-200: #A7F3D0; --accent-400: #34D399;
+  --accent-500: #10B981; --accent-600: #059669; --accent-700: #047857;
+}
+[data-accent='rose'] {
+  --accent-50: #FFF1F2; --accent-100: #FFE4E6; --accent-200: #FECDD3; --accent-400: #FB7185;
+  --accent-500: #F43F5E; --accent-600: #E11D48; --accent-700: #BE123C;
+}
+[data-accent='amber'] {
+  --accent-50: #FFFBEB; --accent-100: #FEF3C7; --accent-200: #FDE68A; --accent-400: #FBBF24;
+  --accent-500: #F59E0B; --accent-600: #D97706; --accent-700: #B45309;
+}
+
+/* ── Dark theme — Settings → Appearance → Theme ─────────────────────
+   Scoped to elements carrying .dark (the authenticated app shell — see
+   DashboardLayout/AdminLayout), NOT applied globally to <html>, so public
+   marketing/auth pages keep their fixed light brand look regardless of the
+   signed-in user's preference. */
+.dark {
+  --bg-app:      #0B1120;
+  --bg-card:     #131B2E;
+  --text-900:    #F1F5F9;
+  --text-700:    #CBD5E1;
+  --text-600:    #94A3B8;
+  --text-400:    #64748B;
+  --border:      #2A3450;
+  --border-soft: #1E273D;
+
+  /* Pale accent tints (chip backgrounds etc.) re-derived against the dark
+     surface instead of white — same accent-600 base, so this adapts to
+     whichever accent color is active without per-accent dark values. */
+  --accent-50:  color-mix(in srgb, var(--accent-600) 18%, var(--bg-card));
+  --accent-100: color-mix(in srgb, var(--accent-600) 26%, var(--bg-card));
+  --accent-200: color-mix(in srgb, var(--accent-600) 40%, var(--bg-card));
+  --accent-400: color-mix(in srgb, var(--accent-600) 75%, white);
+
+  color-scheme: dark;
+}
+
+/* NOTE: do not add an unlayered `* { margin:0; padding:0 }` reset here —
+   in Tailwind v4 unlayered rules beat layered utilities, which silently
+   breaks every margin/padding utility (mx-auto, space-y-*, mb-*, …).
+   Tailwind's preflight already normalizes margins/box-sizing. */
+
+html, body, #root { height: 100%; width: 100%; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--text-900);
+}
+
+/* ── Scrollbar — subtle, neutral ──────────────────────────────── */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #9CA3AF; background-clip: content-box; }
+
+/* ── Surfaces ─────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+/* Soft, layered enterprise shadows */
+.shadow-soft  { box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06); }
+.shadow-card  { box-shadow: 0 1px 3px rgba(16,24,40,0.05), 0 4px 12px -2px rgba(16,24,40,0.06); }
+.shadow-lift  { box-shadow: 0 8px 24px -6px rgba(16,24,40,0.12), 0 2px 6px -2px rgba(16,24,40,0.06); }
+
+.card-interactive {
+  transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+}
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -6px rgba(16,24,40,0.12), 0 2px 6px -2px rgba(16,24,40,0.06);
+  border-color: #D7DBE2;
+}
+
+/* ── Subtle brand gradient (use sparingly) ────────────────────── */
+.brand-gradient { background: linear-gradient(135deg, var(--accent-600) 0%, var(--accent-500) 100%); }
+.text-gradient {
+  background: linear-gradient(120deg, var(--accent-600), var(--accent-500));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* ── Form error shake (kept from auth) ────────────────────────── */
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); } 40% { transform: translateX(6px); }
+  60% { transform: translateX(-3px); } 80% { transform: translateX(3px); }
+}
+.shake { animation: shake 0.45s ease-in-out; }
+
+/* ── Skeleton shimmer (light) ─────────────────────────────────── */
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, #EEF1F5 25%, #F6F8FA 37%, #EEF1F5 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+/* ── Dotted hero texture (very faint) ─────────────────────────── */
+.dot-grid {
+  background-image: radial-gradient(circle, rgba(79,70,229,0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ── Dashboard widget grid (react-grid-layout) — theme overrides ── */
+.react-grid-item.react-grid-placeholder {
+  background: rgba(79,70,229,0.12) !important;
+  border: 1.5px dashed rgba(79,70,229,0.4);
+  border-radius: 16px;
+  opacity: 1 !important;
+}
+.react-resizable-handle { z-index: 5; }
+.widget-drag-handle { cursor: grab; }
+.widget-drag-handle:active { cursor: grabbing; }
+
+/* ─────────────────────────────────────────────────────────────
+   REUSABLE DESIGN SYSTEM  (8px rhythm · one accent · consistent)
+   ───────────────────────────────────────────────────────────── */
+
+/* Page container — centered, max 1280px, consistent gutters */
+.container-app { width: 100%; max-width: 1280px; margin-inline: auto; }
+
+/* Section vertical rhythm for marketing/landing */
+.section-y { padding-block: 96px; }
+@media (max-width: 768px) { .section-y { padding-block: 64px; } }
+
+/* ── Buttons ──────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding-inline: 20px; border-radius: 12px;
+  font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+  cursor: pointer;
+}
+.btn:active { transform: translateY(0.5px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-sm { height: 36px; padding-inline: 14px; font-size: 13px; border-radius: 10px; }
+
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 1px 2px rgba(16,24,40,0.06); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-700); box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--accent-600) 35%, transparent); }
+
+.btn-secondary { background: var(--bg-card); color: var(--text-900); border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+.btn-secondary:hover:not(:disabled) { background: var(--border-soft); border-color: var(--border); }
+
+.btn-ghost { background: transparent; color: var(--text-600); }
+.btn-ghost:hover:not(:disabled) { background: var(--border-soft); color: var(--text-900); }
+
+.btn-danger { background: var(--bg-card); color: var(--error); border: 1px solid #FECACA; }
+.btn-danger:hover:not(:disabled) { background: #FEF2F2; }
+.dark .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 16%, var(--bg-card)); }
+
+/* ── Form fields ──────────────────────────────────────────────── */
+.field-label { display: block; font-size: 13px; font-weight: 500; color: var(--text-600); margin-bottom: 6px; }
+.field-input {
+  width: 100%; height: 44px; padding-inline: 16px; border-radius: 12px;
+  background: var(--bg-card); border: 1px solid var(--border); color: var(--text-900); font-size: 14px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.field-input::placeholder { color: var(--text-400); }
+.field-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-600) 12%, transparent); }
+textarea.field-input { height: auto; padding-block: 12px; }
+
+/* ── Typography helpers ───────────────────────────────────────── */
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-400); }
+
+/* ── Subtle entrance ──────────────────────────────────────────── */
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.animate-fade-up { animation: fade-up .4s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* ── Accessibility ────────────────────────────────────────────── */
+*:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════
+   THEME SYSTEM — utility-class overrides (v2.0 Phase 12)
+   ═════════════════════════════════════════════════════════════
+   Rather than retrofit `dark:` variants across every component (~90 files,
+   high regression risk on an already-shipped light theme), these rules
+   retarget the SPECIFIC hardcoded Tailwind color classes already in use
+   (surveyed via grep — this is not a guess) via CSS custom properties.
+   Because @import "tailwindcss" utilities live in Tailwind's own cascade
+   layer, any plain/unlayered rule here already wins over them regardless
+   of source order or selector specificity (see the note above about
+   unlayered rules beating layered utilities) — no !important needed. */
+
+/* ── Dark surfaces/text/borders — scoped under .dark (see DashboardLayout /
+   AdminLayout, which apply .dark only inside the authenticated shell) ── */
+.dark .bg-white   { background-color: var(--bg-card); }
+.dark .bg-gray-50 { background-color: var(--border-soft); }
+.dark .bg-gray-100{ background-color: color-mix(in srgb, var(--border) 55%, var(--bg-card)); }
+.dark .bg-gray-200{ background-color: var(--border); }
+.dark .bg-white\/85  { background-color: color-mix(in srgb, var(--bg-card) 85%, transparent); }
+.dark .bg-gray-50\/80{ background-color: color-mix(in srgb, var(--border-soft) 80%, transparent); }
+.dark .bg-gray-50\/50{ background-color: color-mix(in srgb, var(--border-soft) 50%, transparent); }
+
+.dark .text-gray-900 { color: var(--text-900); }
+.dark .text-gray-800 { color: color-mix(in srgb, var(--text-900) 85%, var(--text-700)); }
+.dark .text-gray-700 { color: var(--text-700); }
+.dark .text-gray-600 { color: var(--text-600); }
+.dark .text-gray-500 { color: color-mix(in srgb, var(--text-600) 70%, var(--text-400)); }
+.dark .text-gray-400 { color: var(--text-400); }
+.dark .text-gray-300 { color: color-mix(in srgb, var(--text-400) 65%, var(--bg-card)); }
+.dark .text-gray-200 { color: color-mix(in srgb, var(--text-400) 40%, var(--bg-card)); }
+.dark .text-gray-950 { color: #FFFFFF; }
+
+.dark .border-gray-50  { border-color: var(--border-soft); }
+.dark .border-gray-100 { border-color: var(--border-soft); }
+.dark .border-gray-200 { border-color: var(--border); }
+.dark .border-gray-300 { border-color: color-mix(in srgb, var(--border) 70%, var(--text-400)); }
+
+/* Inner scrollable regions (widget cards, dropdowns, the command palette
+   results list, …) — the outer browser/window scrollbar is unaffected
+   since .dark is scoped to the app shell, not <html>. */
+.dark ::-webkit-scrollbar-thumb { background: var(--border); }
+.dark ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--border) 60%, var(--text-400)); }
+
+.dark .skeleton {
+  background: linear-gradient(90deg, var(--border-soft) 25%, var(--border) 37%, var(--border-soft) 63%);
+  background-size: 400% 100%;
+}
+
+/* ── Accent color remapping — always active (light AND dark), covers the
+   Indigo-family Tailwind classes actually used across the app so the
+   "brand" color genuinely changes when a user picks a different accent. ── */
+.bg-indigo-50  { background-color: var(--accent-50); }
+.bg-indigo-100 { background-color: var(--accent-100); }
+.bg-indigo-400 { background-color: var(--accent-400); }
+.bg-indigo-600 { background-color: var(--accent-600); }
+.bg-indigo-700 { background-color: var(--accent-700); }
+
+.text-indigo-50  { color: var(--accent-50); }
+.text-indigo-100 { color: var(--accent-100); }
+.text-indigo-200 { color: var(--accent-200); }
+.text-indigo-400 { color: var(--accent-400); }
+.text-indigo-500 { color: var(--accent-500); }
+.text-indigo-600 { color: var(--accent-600); }
+.text-indigo-700 { color: var(--accent-700); }
+
+.border-indigo-100 { border-color: var(--accent-100); }
+.border-indigo-200 { border-color: var(--accent-200); }
+.border-indigo-300 { border-color: var(--accent-300, var(--accent-400)); }
+.border-indigo-400 { border-color: var(--accent-400); }
+.border-indigo-500 { border-color: var(--accent-500); }
+.border-indigo-600 { border-color: var(--accent-600); }
+
+.ring-indigo-100 { --tw-ring-color: var(--accent-100); }
+.ring-indigo-200 { --tw-ring-color: var(--accent-200); }
+.ring-indigo-500 { --tw-ring-color: var(--accent-500); }
+
+.from-indigo-50  { --tw-gradient-from: var(--accent-50) var(--tw-gradient-from-position); }
+.from-indigo-400 { --tw-gradient-from: var(--accent-400) var(--tw-gradient-from-position); }
+.from-indigo-500 { --tw-gradient-from: var(--accent-500) var(--tw-gradient-from-position); }
+.from-indigo-600 { --tw-gradient-from: var(--accent-600) var(--tw-gradient-from-position); }
+
+/* Dark-mode-only re-tint for the pale accent chip backgrounds — a 50/100
+   tint that reads correctly on white is too washed-out on a dark card. */
+.dark .bg-indigo-50  { background-color: var(--accent-50); }
+.dark .bg-indigo-100 { background-color: var(--accent-100); }
+
+/* ── High-contrast mode — Settings → Appearance → High contrast ─────
+   A modest, principled set of boosts (not a full re-derived palette):
+   push muted/secondary text to full-contrast, thicken borders and focus
+   rings. Works in both light and dark since it reads the same variables
+   those themes already redefine. */
+.high-contrast :is(.text-gray-400, .text-gray-500) { color: var(--text-900) !important; }
+.high-contrast .card,
+.high-contrast .field-input,
+.high-contrast .btn-secondary {
+  border-width: 1.5px;
+  border-color: var(--text-400);
+}
+.high-contrast *:focus-visible {
+  outline-width: 3px;
+  outline-offset: 2px;
+}
+.high-contrast .shadow-soft { box-shadow: none; }

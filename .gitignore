@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+build/
+client/dist/
+
+# Environment variables — NEVER commit these
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code local settings/tool-permissions — personal, not part of the project
+.claude/
+
+# TypeScript
+*.tsbuildinfo
+
+# Docker
+.docker/
+
+# Uploads (local dev)
+uploads/
+
+# Coverage / test artifacts
+coverage/
