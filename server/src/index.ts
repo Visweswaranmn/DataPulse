@@ -41,8 +41,27 @@ const PORT = process.env.PORT || 5000;
 
 // ── Security & parsing ────────────────────────────────────────────
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+// Every Vercel deployment (preview or "production") gets its own unique
+// *.vercel.app URL in addition to the canonical CLIENT_URL alias — a
+// hardcoded single origin breaks the moment someone visits a per-deployment
+// URL instead of the alias (confirmed live: "login failed" via CORS
+// rejection on https://datapulse-<hash>-datapulse-vwd.vercel.app). Scoped to
+// this project's own Vercel team slug rather than allowing all of
+// *.vercel.app, so it stays no more permissive than intended.
+const VERCEL_PREVIEW_ORIGIN = /^https:\/\/(data-pulse|datapulse)-[a-z0-9]+-datapulse-vwd\.vercel\.app$/;
+
 app.use(cors({
-  origin:         process.env.CLIENT_URL || 'http://localhost:3000',
+  origin: (origin, callback) => {
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+    // No Origin header = same-origin request or a non-browser client (curl,
+    // server-to-server, mobile) — never subject to CORS, always allow.
+    if (!origin || origin === clientUrl || VERCEL_PREVIEW_ORIGIN.test(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error('Not allowed by CORS'));
+  },
   credentials:    true,
   methods:        ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
