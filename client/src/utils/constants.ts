@@ -10,6 +10,11 @@ export const oauthUrl = (provider: OAuthProvider) => `${API_BASE_URL}/auth/${pro
 export const TOKEN_KEY = 'saas_token';
 export const USER_KEY = 'saas_user';
 
+// Public demo account — lets recruiters/reviewers explore the app without
+// registering. Deliberately weak credentials on a low-privilege demo
+// workspace (mock billing, no real data at stake), not a real account.
+export const DEMO_CREDENTIALS = { email: 'admin@gmail.com', password: '12345678' };
+
 export const PASSWORD_RULES = [
   { label: '8+ characters',          test: (p: string) => p.length >= 8 },
   { label: 'One uppercase letter',   test: (p: string) => /[A-Z]/.test(p) },

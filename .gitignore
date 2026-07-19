@@ -44,3 +44,6 @@ uploads/
 
 # Coverage / test artifacts
 coverage/
+
+.vercel
+.env*

@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, EyeOff, ArrowRight, BarChart3, Check, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, BarChart3, Check, ShieldCheck, ArrowLeft, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import OAuthButtons from '../components/auth/OAuthButtons';
+import { DEMO_CREDENTIALS } from '../utils/constants';
 import toast from 'react-hot-toast';
 
 const FEATURES = [
@@ -70,6 +71,17 @@ const Login = () => {
         setMfaToken(payload.mfaToken);   // switch to the 2FA challenge step
         return;
       }
+      navigate(payload.user?.isSuperAdmin ? '/admin/dashboard' : '/dashboard');
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    const result = await login({ email: DEMO_CREDENTIALS.email, password: DEMO_CREDENTIALS.password, rememberMe: false });
+    if (result.meta.requestStatus === 'fulfilled') {
+      const payload = result.payload as
+        | { mfaRequired: true; mfaToken: string }
+        | { mfaRequired: false; user?: { isSuperAdmin?: boolean } };
+      if (payload.mfaRequired) { setMfaToken(payload.mfaToken); return; }
       navigate(payload.user?.isSuperAdmin ? '/admin/dashboard' : '/dashboard');
     }
   };
@@ -160,6 +172,19 @@ const Login = () => {
               <h2 className="text-2xl font-bold text-gray-900 mb-1 tracking-tight">Welcome back</h2>
               <p className="text-gray-500 text-sm">Sign in to your workspace</p>
             </div>
+
+            {/* Demo login — skip signup entirely, for recruiters/reviewers */}
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={isLoading}
+              className="w-full flex items-center justify-center gap-2 h-11 rounded-xl mb-6
+                bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700
+                text-white font-semibold text-sm shadow-soft transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isLoading ? <span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <><Sparkles className="w-4 h-4" /> Demo Login — Explore Instantly</>}
+            </button>
+            <p className="text-center text-xs text-gray-400 -mt-4 mb-6">No signup required — great for a quick look</p>
 
             {/* OAuth */}
             <div className="mb-6">

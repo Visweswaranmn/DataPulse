@@ -1,15 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, Check, BarChart3, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff, Check, BarChart3, ArrowRight, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { PASSWORD_RULES, getPasswordStrength } from '../utils/constants';
+import { PASSWORD_RULES, getPasswordStrength, DEMO_CREDENTIALS } from '../utils/constants';
 import OAuthButtons from '../components/auth/OAuthButtons';
 import toast from 'react-hot-toast';
 
 const Register = () => {
   const navigate = useNavigate();
-  const { register, isLoading, error, clearError, isAuthenticated } = useAuth();
+  const { register, login, isLoading, error, clearError, isAuthenticated } = useAuth();
 
   const [form, setForm] = useState({ fullName: '', email: '', companyName: '', password: '', confirmPassword: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -47,6 +47,11 @@ const Register = () => {
     if (!validate()) { setShake(true); setTimeout(() => setShake(false), 600); return; }
     const result = await register(form);
     if (result.meta.requestStatus === 'fulfilled') { toast.success('Account created! Welcome aboard.'); navigate('/dashboard'); }
+  };
+
+  const handleDemoLogin = async () => {
+    const result = await login({ email: DEMO_CREDENTIALS.email, password: DEMO_CREDENTIALS.password, rememberMe: false });
+    if (result.meta.requestStatus === 'fulfilled') navigate('/dashboard');
   };
 
   const inputClass = `w-full bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 text-sm
@@ -109,6 +114,19 @@ const Register = () => {
               <h2 className="text-2xl font-bold text-gray-900 mb-1 tracking-tight">Create your account</h2>
               <p className="text-gray-500 text-sm">Start your free 14-day trial</p>
             </div>
+
+            {/* Demo login — skip signup entirely, for recruiters/reviewers */}
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={isLoading}
+              className="w-full flex items-center justify-center gap-2 h-11 rounded-xl mb-6
+                bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700
+                text-white font-semibold text-sm shadow-soft transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isLoading ? <span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <><Sparkles className="w-4 h-4" /> Demo Login — Explore Instantly</>}
+            </button>
+            <p className="text-center text-xs text-gray-400 -mt-4 mb-6">No signup required — great for a quick look</p>
 
             <div className="mb-6">
               <OAuthButtons label="Sign up with" />
